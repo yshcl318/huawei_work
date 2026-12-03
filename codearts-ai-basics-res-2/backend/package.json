@@ -1,0 +1,62 @@
+{
+  "name": "exam-system-backend",
+  "version": "1.0.0",
+  "description": "在线考试系统后端 - Node.js(Express) + MySQL，分层架构(routes/controllers/services/models)",
+  "type": "module",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "init-db": "node scripts/init-db.js",
+    "lint": "echo \"lint placeholder\" && exit 0",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand --forceExit",
+    "test:coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand --forceExit --coverage"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFilesAfterEnv": [
+      "<rootDir>/test/setup.js"
+    ],
+    "testMatch": [
+      "<rootDir>/test/**/*.test.js"
+    ],
+    "collectCoverageFrom": [
+      "src/utils/**/*.js",
+      "src/middleware/**/*.js",
+      "src/controllers/**/*.js",
+      "src/services/**/*.js"
+    ],
+    "coverageDirectory": "coverage",
+    "verbose": true
+  },
+  "keywords": [
+    "exam-system",
+    "express",
+    "mysql",
+    "jwt",
+    "rbac"
+  ],
+  "author": "毕业设计-后端开发组",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "joi": "^17.13.3",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.11.0"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "jest": "^29.7.0",
+    "supertest": "^7.3.1"
+  }
+}

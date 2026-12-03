@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南京 3 天劳动节旅行攻略</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  background: #f5f7fa;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #95ec69 0%, #4caf50 100%);
+  color: #fff;
+  padding: 40px 20px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.header h1 { font-size: 28px; margin-bottom: 8px; letter-spacing: 2px; }
+.header .dates { font-size: 16px; opacity: 0.9; }
+.header .subtitle { font-size: 13px; opacity: 0.8; margin-top: 6px; }
+
+/* Container */
+.container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+/* Section Title */
+.section-title {
+  font-size: 22px;
+  color: #2e7d32;
+  margin: 32px 0 16px;
+  padding-left: 14px;
+  border-left: 4px solid #95ec69;
+  font-weight: 600;
+}
+
+/* Weather Cards */
+.weather-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.weather-card {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  padding: 20px;
+  text-align: center;
+  transition: transform 0.2s;
+}
+.weather-card:hover { transform: translateY(-4px); }
+.weather-card .date { font-size: 15px; color: #666; margin-bottom: 8px; }
+.weather-card .icon { font-size: 40px; margin: 8px 0; }
+.weather-card .temp { font-size: 24px; font-weight: 700; color: #2e7d32; margin: 4px 0; }
+.weather-card .temp .low { color: #999; font-size: 16px; }
+.weather-card .desc { font-size: 14px; color: #555; margin: 4px 0; }
+.weather-card .wind { font-size: 12px; color: #999; }
+.weather-card .tip {
+  margin-top: 12px;
+  padding: 8px;
+  background: #f0f9eb;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #4caf50;
+  text-align: left;
+}
+
+/* Day Section */
+.day-section {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.day-header {
+  background: linear-gradient(135deg, #95ec69 0%, #66bb6a 100%);
+  color: #fff;
+  padding: 16px 20px;
+  font-size: 18px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.day-header .day-badge {
+  background: rgba(255,255,255,0.3);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.day-body { padding: 20px; }
+
+/* Spot Card */
+.spot-card {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  background: #fafafa;
+  border-radius: 8px;
+  margin-bottom: 0;
+  transition: box-shadow 0.2s;
+}
+.spot-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+.spot-img {
+  width: 140px;
+  height: 100px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.spot-info { flex: 1; }
+.spot-info .spot-name { font-size: 17px; font-weight: 600; color: #333; margin-bottom: 4px; }
+.spot-info .spot-desc { font-size: 13px; color: #666; margin-bottom: 6px; }
+.spot-info .spot-addr { font-size: 12px; color: #999; }
+.spot-info .spot-addr::before { content: "📍 "; }
+
+/* Taxi Bar */
+.taxi-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  margin: 8px 0;
+  background: #fff3e0;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #e65100;
+}
+.taxi-bar .taxi-icon { font-size: 18px; }
+.taxi-bar .taxi-info { font-weight: 600; }
+
+/* Map Section */
+.map-section {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.map-header {
+  background: #f0f9eb;
+  padding: 14px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #2e7d32;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.map-header a {
+  display: inline-block;
+  padding: 6px 16px;
+  background: #95ec69;
+  color: #fff;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.map-header a:hover { background: #4caf50; }
+.map-iframe-wrap {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  background: #f5f7fa;
+}
+.map-iframe-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+.map-fallback {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+  color: #999;
+  font-size: 15px;
+  text-align: center;
+  padding: 20px;
+}
+.map-fallback .big-btn {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 12px 32px;
+  background: #95ec69;
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.map-fallback .big-btn:hover { background: #4caf50; }
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 24px;
+  color: #999;
+  font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .weather-grid { grid-template-columns: 1fr; }
+  .spot-card { flex-direction: column; }
+  .spot-img { width: 100%; height: 160px; }
+  .header h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌿 南京 3 天劳动节旅行攻略</h1>
+  <div class="dates">📅 2026年5月1日 ~ 2026年5月3日</div>
+  <div class="subtitle">钟山风物 · 秦淮灯影 · 金陵记忆</div>
+</div>
+
+<div class="container">
+
+  <!-- 天气卡片 -->
+  <h2 class="section-title">🌤️ 三日天气与出行贴士</h2>
+  <div class="weather-grid">
+    <div class="weather-card">
+      <div class="date">5月1日（周五）</div>
+      <div class="icon">⛅</div>
+      <div class="temp">22°<span class="low">/15°</span></div>
+      <div class="desc">多云</div>
+      <div class="wind">东南风 3级</div>
+      <div class="tip">💡 气温舒适宜人，早晚微凉。建议穿薄长袖+薄外套，适合全天户外游览。</div>
+    </div>
+    <div class="weather-card">
+      <div class="date">5月2日（周六）</div>
+      <div class="icon">☀️</div>
+      <div class="temp">26°<span class="low">/18°</span></div>
+      <div class="desc">晴</div>
+      <div class="wind">南风 3级</div>
+      <div class="tip">💡 阳光充足气温较高，注意防晒补水。建议穿短袖+遮阳帽，携带防晒霜。</div>
+    </div>
+    <div class="weather-card">
+      <div class="date">5月3日（周日）</div>
+      <div class="icon">☁️</div>
+      <div class="temp">24°<span class="low">/17°</span></div>
+      <div class="desc">阴</div>
+      <div class="wind">东风 2级</div>
+      <div class="tip">💡 云量较多无降雨，体感舒适。建议穿薄长袖，随身带折叠伞以防万一。</div>
+    </div>
+  </div>
+
+  <!-- 第1天行程 -->
+  <h2 class="section-title">🗺️ 每日行程安排</h2>
+
+  <div class="day-section">
+    <div class="day-header">
+      <span>第 1 天 · 钟山风景区</span>
+      <span class="day-badge">5月1日 · 自然风光</span>
+    </div>
+    <div class="day-body">
+      <div class="spot-card">
+        <div class="spot-img" style="background:linear-gradient(135deg,#66bb6a,#2e7d32);">中</div>
+        <div class="spot-info">
+          <div class="spot-name">中山陵</div>
+          <div class="spot-desc">孙中山先生陵寝，融汇中国古代与西方建筑精神，气势宏伟庄严。392级台阶拾级而上，寓意"三亿九千二百万"同胞。</div>
+          <div class="spot-addr">南京市玄武区石象路1号 · 8:30-17:00</div>
+        </div>
+      </div>
+      <div class="taxi-bar">
+        <span class="taxi-icon">🚕</span>
+        <span class="taxi-info">打车前往 · 约 6.3km · 约 20 分钟</span>
+      </div>
+      <div class="spot-card">
+        <div class="spot-img" style="background:linear-gradient(135deg,#8d6e63,#5d4037);">明</div>
+        <div class="spot-info">
+          <div class="spot-name">明孝陵</div>
+          <div class="spot-desc">明太祖朱元璋与马皇后合葬陵寝，世界文化遗产。神道石刻栩栩如生，被誉为"明清皇家第一陵"。</div>
+          <div class="spot-addr">南京市玄武区紫金山南麓 · 7:00-18:00</div>
+        </div>
+      </div>
+      <div class="taxi-bar">
+        <span class="taxi-icon">🚕</span>
+        <span class="taxi-info">打车前往 · 约 8.3km · 约 23 分钟</span>
+      </div>
+      <div class="spot-card">
+        <div class="spot-img" style="background:linear-gradient(135deg,#95ec69,#43a047);">灵</div>
+        <div class="spot-info">
+          <div class="spot-name">灵谷寺</div>
+          <div class="spot-desc">千年古刹，"灵谷深松"为金陵四十八景之一。无梁殿建筑奇特，灵谷塔登高远眺钟山全景。</div>
+          <div class="spot-addr">南京市玄武区灵谷寺路2号 · 6:00-18:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第2天行程 -->
+  <div class="day-section">
+    <div class="day-header">
+      <span>第 2 天 · 市中心历史文化</span>
+      <span class="day-badge">5月2日 · 人文古迹</span>
+    </div>
+    <div class="day-body">
+      <div class="spot-card">
+        <div class="spot-img" style="background:linear-gradient(135deg,#42a5f5,#1565c0);">总</div>
+        <div class="spot-info">
+          <div class="spot-name">总统府</div>
+          <div class="spot-desc">中国近代史遗址博物馆，太平天国天王府与民国总统府旧址。园林与建筑交融，见证百年风云。</div>
+          <div class="spot-addr">南京市玄武区长江路292号 · 8:30-17:00</div>
+        </div>
+      </div>
+      <div class="taxi-bar">
+        <span class="taxi-icon">🚕</span>
+        <span class="taxi-info">打车前往 · 约 4.9km · 约 16 分钟</span>
+      </div>
+      <div class="spot-card">
+        <div class="spot-img" style="background:linear-gradient(135deg,#26c6da,#00838f);">玄</div>
+        <div class="spot-info">
+          <div class="spot-name">玄武湖</div>
+          <div class="spot-desc">江南三大名湖之一，五洲（环洲、樱洲、菱洲、梁洲、翠洲）风光各异。湖光山色，是金陵胜景之精华。</div>
+          <div class="spot-addr">南京市玄武区玄武巷1号 · 全天开放</div>
+        </div>
+      </div>
+      <div class="taxi-bar">
+        <span class="taxi-icon">🚕</span>
+        <span class="taxi-info">打车前往 · 约 4.0km · 约 22 分钟</span>
+      </div>
+      <div class="spot-card">
+        <div class="spot-img" style="background:linear-gradient(135deg,#ff8a65,#d84315);">鸡</div>
+        <div class="spot-info">
+          <div class="spot-name">古鸡鸣寺</div>
+          <div class="spot-desc">"南朝四百八十寺"之首刹，始建于西晋。樱花大道闻名遐迩，登寺可眺望玄武湖与明城墙。</div>
+          <div class="spot-addr">南京市玄武区鸡鸣寺路1号 · 7:00-17:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第3天行程 -->
+  <div class="day-section">
+    <div class="day-header">
+      <span>第 3 天 · 城南秦淮风光</span>
+      <span class="day-badge">5月3日 · 秦淮风情</span>
+    </div>
+    <div class="day-body">
+      <div class="spot-card">
+        <div class="spot-img" style="background:linear-gradient(135deg,#ffca28,#f9a825);">夫</div>
+        <div class="spot-info">
+          <div class="spot-name">夫子庙</div>
+          <div class="spot-desc">中国四大文庙之一，秦淮风光带核心。桨声灯影，十里珠帘，品金陵小吃，赏秦淮夜景。</div>
+          <div class="spot-addr">南京市秦淮区贡院街95号 · 全天开放</div>
+        </div>
+      </div>
+      <div class="taxi-bar">
+        <span class="taxi-icon">🚕</span>
+        <span class="taxi-info">打车前往 · 约 2.0km · 约 9 分钟</span>
+      </div>
+      <div class="spot-card">
+        <div class="spot-img" style="background:linear-gradient(135deg,#78909c,#37474f);">中</div>
+        <div class="spot-info">
+          <div class="spot-name">中华门</div>
+          <div class="spot-desc">中国现存规模最大的城门瓮城，明南京城墙十三门之首。三道瓮城巧夺天工，登城可俯瞰内外秦淮。</div>
+          <div class="spot-addr">南京市秦淮区中华门内 · 8:30-17:00</div>
+        </div>
+      </div>
+      <div class="taxi-bar">
+        <span class="taxi-icon">🚕</span>
+        <span class="taxi-info">打车前往 · 约 2.9km · 约 11 分钟</span>
+      </div>
+      <div class="spot-card">
+        <div class="spot-img" style="background:linear-gradient(135deg,#ef5350,#c62828);">雨</div>
+        <div class="spot-info">
+          <div class="spot-name">雨花台</div>
+          <div class="spot-desc">全国爱国主义教育示范基地，革命烈士陵园。忠魂亭、烈士群雕庄严肃穆，雨花石文化源远流长。</div>
+          <div class="spot-addr">南京市雨花台区雨花路1号 · 8:00-17:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 地图区域 -->
+  <h2 class="section-title">📍 旅行路线地图</h2>
+  <div class="map-section">
+    <div class="map-header">
+      <span>🗺️ 高德地图 · 3天路线与9个景点位置</span>
+      <a href="amapuri://workInAmap/createWithToken?polymericId=mcp_ac13c07d1dcc48f7b1411426edc8b6b5&from=MCP">在高德App中查看完整路线 →</a>
+    </div>
+    <div class="map-iframe-wrap">
+      <iframe src="https://uri.amap.com/marker?position=118.812688,32.069455&name=南京市中心&callnative=0&src=南京旅行攻略" loading="lazy" onload="this.nextElementSibling.style.display='none'"></iframe>
+      <div class="map-fallback">
+        <div>🗺️ 地图正在加载中...</div>
+        <div style="margin-top:8px;font-size:13px;">若地图未显示，请点击下方按钮在高德地图中查看完整路线</div>
+        <a class="big-btn" href="amapuri://workInAmap/createWithToken?polymericId=mcp_ac13c07d1dcc48f7b1411426edc8b6b5&from=MCP">在高德地图中查看完整路线规划</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 旅行贴士汇总 -->
+  <h2 class="section-title">📝 出行小贴士</h2>
+  <div class="day-section">
+    <div class="day-body" style="padding:20px;">
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+        <div style="padding:12px;background:#f0f9eb;border-radius:6px;">
+          <strong style="color:#2e7d32;">🚕 交通方式</strong><br>
+          <span style="font-size:13px;color:#555;">同一天景区间打车前往，3天共6段路程，总约28.4km。建议使用滴滴/高德打车。</span>
+        </div>
+        <div style="padding:12px;background:#fff3e0;border-radius:6px;">
+          <strong style="color:#e65100;">🎫 门票建议</strong><br>
+          <span style="font-size:13px;color:#555;">中山陵免费需预约，明孝陵70元，总统府35元。建议提前在官方平台购票。</span>
+        </div>
+        <div style="padding:12px;background:#e3f2fd;border-radius:6px;">
+          <strong style="color:#1565c0;">🍽️ 美食推荐</strong><br>
+          <span style="font-size:13px;color:#555;">鸭血粉丝汤、盐水鸭、小笼包、糕团。夫子庙小吃街是品尝金陵美食的好去处。</span>
+        </div>
+        <div style="padding:12px;background:#fce4ec;border-radius:6px;">
+          <strong style="color:#c62828;">💡 注意事项</strong><br>
+          <span style="font-size:13px;color:#555;">五一假期人流较大，建议早出发（8:00前）。随身携带身份证、充电宝和雨具。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  🌿 南京 3 天劳动节旅行攻略 · 2026.05.01-05.03<br>
+  基于高德地图 MCP 生成路线 · 祝您旅途愉快！
+</div>
+
+</body>
+</html>

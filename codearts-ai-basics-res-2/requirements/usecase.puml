@@ -1,0 +1,192 @@
+@startuml 在线考试系统用例图
+' ============================================================
+' 在线考试系统 用例图
+' 角色：管理员(Admin) / 教师(Teacher) / 学生(Student)
+' 关系：<<include>> 必选包含 / <<extend>> 可选扩展
+' ============================================================
+
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam UsecaseBorderColor #2C7BE5
+skinparam UsecaseBackgroundColor #EAF2FF
+skinparam ActorBorderColor #E64980
+skinparam ActorBackgroundColor #FFF0F6
+skinparam PackageBorderColor #868E96
+
+' ---------- 角色 ----------
+actor "管理员" as Admin
+actor "教师" as Teacher
+actor "学生" as Student
+
+' ---------- 系统边界 ----------
+rectangle "在线考试系统" {
+
+  ' ===== 公共用例 =====
+  usecase "用户登录" as UC_Login
+  usecase "修改密码" as UC_ChangePwd
+  usecase "退出登录" as UC_Logout
+  usecase "查看个人信息" as UC_Profile
+
+  ' ===== 管理员用例 =====
+  package "管理员模块" {
+    usecase "用户管理" as UC_UserMgmt
+    usecase "新增用户" as UC_AddUser
+    usecase "查询用户" as UC_QueryUser
+    usecase "修改用户" as UC_EditUser
+    usecase "删除用户" as UC_DelUser
+    usecase "批量导入用户" as UC_ImportUser
+    usecase "重置密码" as UC_ResetPwd
+    usecase "系统配置" as UC_SysConfig
+    usecase "数据备份" as UC_Backup
+    usecase "查看备份记录" as UC_BackupLog
+    usecase "操作日志查询" as UC_OpLog
+    usecase "登录日志查询" as UC_LoginLog
+  }
+
+  ' ===== 教师用例 =====
+  package "教师模块" {
+    usecase "题库管理" as UC_QuestionMgmt
+    usecase "新增题目" as UC_AddQuestion
+    usecase "查询题目" as UC_QueryQuestion
+    usecase "修改题目" as UC_EditQuestion
+    usecase "删除题目" as UC_DelQuestion
+    usecase "批量导入题目" as UC_ImportQuestion
+
+    usecase "试卷管理" as UC_PaperMgmt
+    usecase "手工组卷" as UC_ManualPaper
+    usecase "随机组卷" as UC_RandomPaper
+    usecase "查询试卷" as UC_QueryPaper
+    usecase "修改试卷" as UC_EditPaper
+    usecase "删除试卷" as UC_DelPaper
+    usecase "发布考试" as UC_PublishExam
+
+    usecase "考试监控" as UC_Monitor
+    usecase "强制交卷" as UC_ForceSubmit
+    usecase "延长考试时间" as UC_ExtendTime
+
+    usecase "阅卷管理" as UC_Marking
+    usecase "自动阅卷" as UC_AutoMark
+    usecase "填空题人工复核" as UC_ManualReview
+    usecase "发布成绩" as UC_PublishScore
+
+    usecase "成绩统计" as UC_Stat
+    usecase "成绩分布统计" as UC_ScoreDist
+    usecase "班级对比分析" as UC_ClassCompare
+    usecase "知识点掌握分析" as UC_KpAnalysis
+    usecase "成绩导出" as UC_ExportScore
+  }
+
+  ' ===== 学生用例 =====
+  package "学生模块" {
+    usecase "在线考试" as UC_OnlineExam
+    usecase "进入考试" as UC_EnterExam
+    usecase "答题与暂存" as UC_Answer
+    usecase "倒计时控制" as UC_Countdown
+    usecase "提交试卷" as UC_Submit
+    usecase "断点续考" as UC_Resume
+    usecase "切屏检测" as UC_AntiCheat
+
+    usecase "成绩查询" as UC_QueryScore
+    usecase "答卷回顾" as UC_Review
+    usecase "考试记录查看" as UC_ExamRecord
+  }
+}
+
+' ---------- 角色 - 用例关联 ----------
+' 公共
+Admin --> UC_Login
+Teacher --> UC_Login
+Student --> UC_Login
+Admin --> UC_ChangePwd
+Teacher --> UC_ChangePwd
+Student --> UC_ChangePwd
+Admin --> UC_Logout
+Teacher --> UC_Logout
+Student --> UC_Logout
+
+' 管理员
+Admin --> UC_UserMgmt
+Admin --> UC_SysConfig
+Admin --> UC_Backup
+Admin --> UC_BackupLog
+Admin --> UC_OpLog
+Admin --> UC_LoginLog
+
+' 教师
+Teacher --> UC_QuestionMgmt
+Teacher --> UC_PaperMgmt
+Teacher --> UC_Monitor
+Teacher --> UC_Marking
+Teacher --> UC_Stat
+
+' 学生
+Student --> UC_OnlineExam
+Student --> UC_QueryScore
+Student --> UC_ExamRecord
+
+' ---------- include / extend 关系 ----------
+' 用户管理包含 CRUD
+UC_UserMgmt ..> UC_AddUser : <<include>>
+UC_UserMgmt ..> UC_QueryUser : <<include>>
+UC_UserMgmt ..> UC_EditUser : <<include>>
+UC_UserMgmt ..> UC_DelUser : <<include>>
+UC_ImportUser ..> UC_AddUser : <<extend>>
+UC_ResetPwd ..> UC_EditUser : <<extend>>
+
+' 题库管理包含 CRUD
+UC_QuestionMgmt ..> UC_AddQuestion : <<include>>
+UC_QuestionMgmt ..> UC_QueryQuestion : <<include>>
+UC_QuestionMgmt ..> UC_EditQuestion : <<include>>
+UC_QuestionMgmt ..> UC_DelQuestion : <<include>>
+UC_ImportQuestion ..> UC_AddQuestion : <<extend>>
+
+' 试卷管理
+UC_PaperMgmt ..> UC_ManualPaper : <<include>>
+UC_PaperMgmt ..> UC_RandomPaper : <<include>>
+UC_PaperMgmt ..> UC_QueryPaper : <<include>>
+UC_PaperMgmt ..> UC_EditPaper : <<include>>
+UC_PaperMgmt ..> UC_DelPaper : <<include>>
+UC_PublishExam ..> UC_QueryPaper : <<include>>
+
+' 考试监控扩展
+UC_ForceSubmit ..> UC_Monitor : <<extend>>
+UC_ExtendTime ..> UC_Monitor : <<extend>>
+
+' 阅卷管理
+UC_Marking ..> UC_AutoMark : <<include>>
+UC_ManualReview ..> UC_AutoMark : <<extend>>
+UC_PublishScore ..> UC_Marking : <<include>>
+
+' 成绩统计
+UC_Stat ..> UC_ScoreDist : <<include>>
+UC_ClassCompare ..> UC_Stat : <<extend>>
+UC_KpAnalysis ..> UC_Stat : <<extend>>
+UC_ExportScore ..> UC_Stat : <<extend>>
+
+' 在线考试
+UC_OnlineExam ..> UC_EnterExam : <<include>>
+UC_OnlineExam ..> UC_Answer : <<include>>
+UC_OnlineExam ..> UC_Countdown : <<include>>
+UC_OnlineExam ..> UC_Submit : <<include>>
+UC_Resume ..> UC_OnlineExam : <<extend>>
+UC_AntiCheat ..> UC_OnlineExam : <<extend>>
+
+' 成绩查询扩展
+UC_Review ..> UC_QueryScore : <<extend>>
+
+' 登录后查看个人信息
+UC_Profile ..> UC_Login : <<extend>>
+
+' ---------- 图例 ----------
+legend right
+  |= 符号 |= 含义 |
+  | --> | 角色与用例的关联 |
+  | ..> <<include>> | 用例必然包含子用例 |
+  | ..> <<extend>> | 用例可选扩展另一用例 |
+endlegend
+
+@enduml

@@ -1,0 +1,253 @@
+@startuml 在线考试系统ER图
+' ============================================================
+' 在线考试系统 ER 图
+' 核心实体：User / Class / QuestionBank / Question / Paper
+'           PaperQuestion / Exam / ExamRecord / Answer / Score
+' 辅助实体：OperationLog / LoginLog / SysConfig / Backup
+' ============================================================
+
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam linetype ortho
+skinparam ArrowColor #444444
+skinparam EntityBorderColor #2C7BE5
+skinparam EntityBackgroundColor #EAF2FF
+skinparam EntityAttributeBackgroundColor #FFFFFF
+
+title <size:18><b>在线考试系统 ER 图</b></size>\n<size:11>MySQL 8.0 | 14 个核心实体</size>
+
+' ============ 用户与组织 ============
+entity "users\n(用户表)" as users {
+  * id : BIGINT <<PK>>
+  --
+  username : VARCHAR(50) <<UK>>
+  password_hash : VARCHAR(100)
+  real_name : VARCHAR(50)
+  role : ENUM(ADMIN,TEACHER,STUDENT)
+  user_no : VARCHAR(30)
+  class_id : BIGINT <<FK>>
+  status : TINYINT
+  last_login_at : DATETIME
+  created_at : DATETIME
+  updated_at : DATETIME
+}
+
+entity "classes\n(班级表)" as classes {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(50)
+  grade : VARCHAR(20)
+  department : VARCHAR(50)
+  created_at : DATETIME
+}
+
+' ============ 题库与题目 ============
+entity "question_banks\n(题库表)" as banks {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(100)
+  description : VARCHAR(255)
+  creator_id : BIGINT <<FK>>
+  is_deleted : TINYINT
+  created_at : DATETIME
+}
+
+entity "questions\n(题目表)" as questions {
+  * id : BIGINT <<PK>>
+  --
+  bank_id : BIGINT <<FK>>
+  type : ENUM(单选,多选,判断,填空)
+  content : TEXT
+  options : JSON
+  answer : VARCHAR(500)
+  score : DECIMAL(5,1)
+  difficulty : TINYINT
+  knowledge_point : VARCHAR(100)
+  creator_id : BIGINT <<FK>>
+  is_deleted : TINYINT
+  created_at : DATETIME
+  updated_at : DATETIME
+}
+
+' ============ 试卷 ============
+entity "papers\n(试卷表)" as papers {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(100)
+  total_score : DECIMAL(6,1)
+  build_mode : ENUM(手工,随机)
+  creator_id : BIGINT <<FK>>
+  is_published : TINYINT
+  created_at : DATETIME
+  updated_at : DATETIME
+}
+
+entity "paper_questions\n(试卷题目关联表)" as paper_questions {
+  * id : BIGINT <<PK>>
+  --
+  paper_id : BIGINT <<FK>>
+  question_id : BIGINT <<FK>>
+  score : DECIMAL(5,1)
+  sort_order : INT
+}
+
+' ============ 考试与答题 ============
+entity "exams\n(考试表)" as exams {
+  * id : BIGINT <<PK>>
+  --
+  paper_id : BIGINT <<FK>>
+  name : VARCHAR(100)
+  start_time : DATETIME
+  end_time : DATETIME
+  duration_minutes : INT
+  allow_switch_screen : TINYINT
+  max_switch_count : INT
+  random_order : TINYINT
+  status : ENUM(未开始,进行中,已结束)
+  creator_id : BIGINT <<FK>>
+  created_at : DATETIME
+}
+
+entity "exam_classes\n(考试-班级关联表)" as exam_classes {
+  * id : BIGINT <<PK>>
+  --
+  exam_id : BIGINT <<FK>>
+  class_id : BIGINT <<FK>>
+}
+
+entity "exam_records\n(考试记录表)" as exam_records {
+  * id : BIGINT <<PK>>
+  --
+  exam_id : BIGINT <<FK>>
+  student_id : BIGINT <<FK>>
+  start_time : DATETIME
+  submit_time : DATETIME
+  status : ENUM(未开始,进行中,已交卷,已阅卷)
+  switch_count : INT
+  remaining_seconds : INT
+  created_at : DATETIME
+}
+
+entity "answers\n(答题记录表)" as answers {
+  * id : BIGINT <<PK>>
+  --
+  exam_record_id : BIGINT <<FK>>
+  question_id : BIGINT <<FK>>
+  student_answer : VARCHAR(500)
+  is_correct : TINYINT
+  score : DECIMAL(5,1)
+  review_status : ENUM(未判,自动,待复核,已复核)
+  reviewed_by : BIGINT <<FK>>
+  created_at : DATETIME
+  updated_at : DATETIME
+}
+
+' ============ 成绩 ============
+entity "scores\n(成绩表)" as scores {
+  * id : BIGINT <<PK>>
+  --
+  exam_id : BIGINT <<FK>>
+  student_id : BIGINT <<FK>>
+  exam_record_id : BIGINT <<FK>>
+  total_score : DECIMAL(6,1)
+  objective_score : DECIMAL(6,1)
+  subjective_score : DECIMAL(6,1)
+  rank_in_exam : INT
+  is_published : TINYINT
+  published_at : DATETIME
+  created_at : DATETIME
+}
+
+' ============ 系统辅助实体 ============
+entity "operation_logs\n(操作日志)" as op_logs {
+  * id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK>>
+  module : VARCHAR(50)
+  action : VARCHAR(50)
+  target_id : BIGINT
+  detail : TEXT
+  ip : VARCHAR(45)
+  created_at : DATETIME
+}
+
+entity "login_logs\n(登录日志)" as login_logs {
+  * id : BIGINT <<PK>>
+  --
+  user_id : BIGINT
+  username : VARCHAR(50)
+  ip : VARCHAR(45)
+  is_success : TINYINT
+  fail_reason : VARCHAR(100)
+  created_at : DATETIME
+}
+
+entity "sys_configs\n(系统配置)" as sys_configs {
+  * id : BIGINT <<PK>>
+  --
+  config_key : VARCHAR(50) <<UK>>
+  config_value : VARCHAR(255)
+  description : VARCHAR(100)
+  updated_at : DATETIME
+}
+
+entity "backups\n(备份记录)" as backups {
+  * id : BIGINT <<PK>>
+  --
+  file_name : VARCHAR(255)
+  file_size : BIGINT
+  status : ENUM(成功,失败)
+  operator_id : BIGINT <<FK>>
+  created_at : DATETIME
+}
+
+' ============ 关系 ============
+' 用户 - 班级
+users }o--|| classes : "所属班级\n(N:1)"
+' 教师 - 题库
+banks }o--|| users : "创建者(教师)\n(N:1)"
+' 题库 - 题目
+questions }o--|| banks : "归属题库\n(N:1)"
+' 教师 - 题目
+questions }o--|| users : "创建者(教师)\n(N:1)"
+' 教师 - 试卷
+papers }o--|| users : "创建者(教师)\n(N:1)"
+' 试卷 - 题目 (M:N)
+paper_questions }o--|| papers : "归属试卷\n(N:1)"
+paper_questions }o--|| questions : "组成题目\n(N:1)"
+' 试卷 - 考试
+exams }o--|| papers : "使用试卷\n(N:1)"
+' 教师 - 考试
+exams }o--|| users : "发布者(教师)\n(N:1)"
+' 考试 - 班级 (M:N)
+exam_classes }o--|| exams : "归属考试\n(N:1)"
+exam_classes }o--|| classes : "适用班级\n(N:1)"
+' 考试 - 考试记录
+exam_records }o--|| exams : "归属考试\n(N:1)"
+' 学生 - 考试记录
+exam_records }o--|| users : "学生\n(N:1)"
+' 考试记录 - 答题
+answers }o--|| exam_records : "归属答卷\n(N:1)"
+' 题目 - 答题
+answers }o--|| questions : "作答题目\n(N:1)"
+' 教师 - 复核
+answers }o..|| users : "复核人(教师)\n(N:1)"
+' 成绩
+scores }o--|| exams : "归属考试\n(N:1)"
+scores }o--|| users : "学生\n(N:1)"
+scores }o--|| exam_records : "考试记录\n(N:1)"
+' 日志
+op_logs }o--|| users : "操作人\n(N:1)"
+backups }o--|| users : "操作人\n(N:1)"
+
+' ============ 图例 ============
+legend right
+  |= 符号 |= 含义 |
+  | * id <<PK>> | 主键 |
+  | <<FK>> | 外键 |
+  | <<UK>> | 唯一键 |
+  | }o--|| | 多对一 (N:1) |
+  | }o..|| | 弱关联 (可空外键) |
+endlegend
+
+@enduml

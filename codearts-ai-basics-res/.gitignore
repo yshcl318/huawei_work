@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.tools/
+*.log
+npm-debug.log*
+.DS_Store
+coverage/
+.agents/
+.claude/
+sts-creds.json
+sts-creds.sh

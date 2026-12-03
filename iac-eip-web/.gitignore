@@ -1,0 +1,17 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+crash.log
+tfplan
+tfplan.*
+
+# Sensitive files (do NOT commit)
+terraform.tfvars
+.env
+.tfrc
+
+# Temporary files
+*.log
+*.tmp

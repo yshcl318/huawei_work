@@ -1,0 +1,47 @@
+# 构建缓存与产物
+.vs/
+__pycache__/
+*.py[cod]
+bin/
+obj/
+x64/
+*.exe
+*.ilk
+*.pdb
+*.obj
+*.o
+*.tlog
+*.idb
+*.recipe
+
+# 运行期个人数据
+*.dat
+
+# 依赖与本地环境
+node_modules/
+.venv/
+venv/
+.tools/
+.codebase/
+.codeartsdoer/
+.merkle-snapshot.json
+coverage/
+dist/
+build/
+.arts/
+
+# 敏感配置与运行数据
+.env
+.env.local
+.env.*.local
+runtime_settings.json
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+tfplan
+tunnel-state.json
+*.pid
+*.log
+*.db
+*.sqlite*

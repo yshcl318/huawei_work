@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>码道小助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: #ededed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 手机外壳 375×720 */
+        .phone {
+            width: 375px;
+            height: 720px;
+            background-color: #ededed;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 顶部标题栏：赛博朋克圆角 */
+        .header {
+            height: 48px;
+            margin: 8px 8px 0;
+            border-radius: 16px;
+            border: 1px solid transparent;
+            background:
+                linear-gradient(#12131f, #12131f) padding-box,
+                linear-gradient(90deg, #00f0ff, #b026ff, #ff2fd0) border-box;
+            box-shadow:
+                0 0 12px rgba(0, 240, 255, 0.25),
+                0 0 22px rgba(255, 47, 208, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .header .title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #8ef9ff;
+            letter-spacing: 1px;
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.9);
+        }
+
+        .header .back {
+            position: absolute;
+            left: 12px;
+            font-size: 22px;
+            color: #ff8fe0;
+            line-height: 1;
+            text-shadow: 0 0 6px rgba(255, 47, 208, 0.8);
+        }
+
+        .header .more {
+            position: absolute;
+            right: 12px;
+            font-size: 20px;
+            color: #ff8fe0;
+            line-height: 1;
+            text-shadow: 0 0 6px rgba(255, 47, 208, 0.8);
+        }
+
+        /* 聊天区 */
+        .chat-area {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message-row {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message-row.left {
+            justify-content: flex-start;
+        }
+
+        .message-row.right {
+            justify-content: flex-end;
+        }
+
+        /* 头像 */
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .message-row.left .avatar {
+            margin-right: 10px;
+            background-color: #c8c8c8;
+            background-image: linear-gradient(135deg, #7bb3e0 0%, #5a9bd6 100%);
+        }
+
+        .message-row.right .avatar {
+            margin-left: 10px;
+            background-color: #c8c8c8;
+            background-image: linear-gradient(135deg, #5bf0ff 0%, #b58cff 55%, #ff7ae0 100%);
+        }
+
+        /* 气泡 */
+        .bubble {
+            max-width: 220px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 1.5;
+            word-break: break-word;
+            position: relative;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.07))
+                    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.05));
+        }
+
+        .message-row.left .bubble {
+            background-color: #ffffff;
+            color: #191919;
+        }
+
+        .message-row.right .bubble {
+            background-image: linear-gradient(90deg, #5bf0ff 0%, #b58cff 50%, #ff7ae0 100%);
+            color: #14121f;
+        }
+
+        /* 气泡小尾巴：朝头像方向 */
+        .message-row.left .bubble::before {
+            content: "";
+            position: absolute;
+            left: -5px;
+            top: 11px;
+            width: 0;
+            height: 0;
+            border-top: 7px solid transparent;
+            border-bottom: 7px solid transparent;
+            border-right: 7px solid #ffffff;
+        }
+
+        .message-row.right .bubble::before {
+            content: "";
+            position: absolute;
+            right: -5px;
+            top: 11px;
+            width: 0;
+            height: 0;
+            border-top: 7px solid transparent;
+            border-bottom: 7px solid transparent;
+            border-left: 7px solid #ff7ae0;
+        }
+
+        /* 时间分割线：灰底圆角药丸 */
+        .time-divider {
+            align-self: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background-color: #d4d4d4;
+            color: #ffffff;
+            font-size: 11px;
+            line-height: 1.5;
+            animation: pop-in 0.22s ease-out;
+        }
+
+        /* 新消息弹出动画 */
+        @keyframes pop-in {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .message-row {
+            animation: pop-in 0.22s ease-out;
+        }
+
+        /* “对方正在输入” 状态：绿字 + 省略号动效 */
+        .bubble.typing {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        .message-row.left .bubble.typing {
+            color: #34a853;
+        }
+
+        .bubble.typing .dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: #34a853;
+            animation: typing-dot 1.2s infinite ease-in-out;
+        }
+
+        .bubble.typing .dot:nth-of-type(2) {
+            animation-delay: 0.2s;
+        }
+
+        .bubble.typing .dot:nth-of-type(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing-dot {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.25;
+            }
+            30% {
+                transform: translateY(-2px);
+                opacity: 1;
+            }
+        }
+
+        /* 底部输入栏 */
+        .input-bar {
+            height: 52px;
+            background-color: #f7f7f7;
+            border-top: 1px solid #d6d6d6;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .input-bar .icon {
+            font-size: 22px;
+            color: #555;
+            width: 32px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .input-bar .input-box {
+            flex: 1;
+            height: 34px;
+            border-radius: 4px;
+            border: 1px solid #d6d6d6;
+            background-color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <!-- 顶部标题栏 -->
+        <div class="header">
+            <span class="back">‹</span>
+            <span class="title">码道小助手</span>
+            <span class="more">⋯</span>
+        </div>
+
+        <!-- 聊天区（消息由 JS 逐条插入） -->
+        <div class="chat-area"></div>
+
+        <!-- 底部输入栏 -->
+        <div class="input-bar">
+            <span class="icon">🎤</span>
+            <div class="input-box"></div>
+            <span class="icon">😊</span>
+            <span class="icon">＋</span>
+        </div>
+    </div>
+
+    <script>
+        const chatScript = [
+            { from: 'other', text: '在吗？' },
+            { from: 'me', text: '在的，怎么啦？' },
+            { from: 'other', text: '我想用 AI 做一个无限动画，听说可以用 git 边做边回退？' },
+            { from: 'me', text: '对，思路很简单' },
+            { from: 'other', text: '满意就 commit，不满意就 checkout / reset 回退再改' },
+            { from: 'me', text: '懂了，那我先去试试' },
+            { from: 'other', text: '👍 有不懂的随时问' }
+        ];
+
+        const chatArea = document.querySelector('.chat-area');
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+        function scrollToBottom() {
+            chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: 'smooth' });
+        }
+
+        function createRow(from, text) {
+            const row = document.createElement('div');
+            row.className = 'message-row ' + (from === 'other' ? 'left' : 'right');
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.textContent = text;
+
+            if (from === 'other') {
+                row.append(avatar, bubble);
+            } else {
+                row.append(bubble, avatar);
+            }
+            return row;
+        }
+
+        function createTyping() {
+            const row = document.createElement('div');
+            row.className = 'message-row left';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble typing';
+            bubble.innerHTML =
+                '<span class="typing-text">对方正在输入</span>' +
+                '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+
+            row.append(avatar, bubble);
+            return row;
+        }
+
+        function createTimeDivider() {
+            const divider = document.createElement('div');
+            divider.className = 'time-divider';
+
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            divider.textContent = hh + ':' + mm;
+
+            return divider;
+        }
+
+        async function playConversation() {
+            while (true) {
+                chatArea.innerHTML = '';
+                chatArea.appendChild(createTimeDivider());
+                await sleep(300);
+
+                for (const msg of chatScript) {
+                    if (msg.from === 'other') {
+                        const typing = createTyping();
+                        chatArea.appendChild(typing);
+                        scrollToBottom();
+                        await sleep(Math.min(1800, 700 + msg.text.length * 70));
+                        typing.remove();
+                    } else {
+                        await sleep(400);
+                    }
+
+                    chatArea.appendChild(createRow(msg.from, msg.text));
+                    scrollToBottom();
+                    await sleep(Math.min(1600, 600 + msg.text.length * 40));
+                }
+
+                await sleep(2600);
+            }
+        }
+
+        playConversation();
+    </script>
+</body>
+</html>

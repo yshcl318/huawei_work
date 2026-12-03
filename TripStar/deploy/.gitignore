@@ -1,0 +1,6 @@
+# TripStar 部署编排产物 —— 敏感/临时文件忽略规则
+# 隧道状态含完整公网 URL（视同敏感），不进入版本库
+
+tunnel-state.json
+*.pid
+logs/

@@ -1,0 +1,1420 @@
+# ============================================================
+# 在线考试系统 OpenAPI 3.0 接口契约
+# 后端：Node.js(Express) | 鉴权：JWT Bearer
+# 统一响应格式：{ code: number, message: string, data: object|null }
+# 错误码体系：0=成功 4xx=客户端错误 5xx=服务端错误
+# ============================================================
+openapi: 3.0.3
+info:
+  title: 在线考试系统 API
+  description: |
+    在线考试系统后端 RESTful API 契约。
+    - 角色：管理员(ADMIN)、教师(TEACHER)、学生(STUDENT)
+    - 鉴权：JWT Bearer Token（除登录接口外均需鉴权）
+    - 权限：基于 RBAC 的接口级权限校验
+    - 统一响应格式：{ code, message, data }
+  version: 1.0.0
+  contact:
+    name: 在线考试系统开发组
+    email: dev@exam-system.edu.cn
+
+servers:
+  - url: http://localhost:3000/api
+    description: 本地开发环境
+  - url: https://exam.example.edu.cn/api
+    description: 生产环境
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT Bearer 令牌，格式 "Bearer {token}"
+
+  parameters:
+    IdPath:
+      name: id
+      in: path
+      required: true
+      description: 资源ID
+      schema:
+        type: integer
+        format: int64
+
+  responses:
+    BadRequest:
+      description: 请求参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+    Unauthorized:
+      description: 未认证或令牌失效
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+    Forbidden:
+      description: 无权限访问
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+    ServerError:
+      description: 服务器内部错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          description: 业务码，0=成功，非0=失败
+          example: 0
+        message:
+          type: string
+          description: 提示消息
+          example: 操作成功
+        data:
+          description: 业务数据，失败时为null
+
+    PageResult:
+      type: object
+      properties:
+        list:
+          type: array
+          items: {}
+        total:
+          type: integer
+          description: 总记录数
+        page:
+          type: integer
+        pageSize:
+          type: integer
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        realName:
+          type: string
+        role:
+          type: string
+          enum: [ADMIN, TEACHER, STUDENT]
+        userNo:
+          type: string
+        classId:
+          type: integer
+          format: int64
+          nullable: true
+        status:
+          type: integer
+          description: 1=启用 0=禁用
+        createdAt:
+          type: string
+          format: date-time
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          example: admin123
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: JWT 令牌
+        expiresIn:
+          type: integer
+          description: 有效期（秒）
+        user:
+          $ref: '#/components/schemas/User'
+
+    ChangePasswordRequest:
+      type: object
+      required: [oldPassword, newPassword]
+      properties:
+        oldPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 6
+
+    CreateUserRequest:
+      type: object
+      required: [username, password, realName, role]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          minLength: 6
+        realName:
+          type: string
+        role:
+          type: string
+          enum: [ADMIN, TEACHER, STUDENT]
+        userNo:
+          type: string
+        classId:
+          type: integer
+          format: int64
+          nullable: true
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        bankId:
+          type: integer
+          format: int64
+        type:
+          type: string
+          enum: [SINGLE, MULTIPLE, JUDGE, FILL]
+          description: 单选/多选/判断/填空
+        content:
+          type: string
+          description: 题干
+        options:
+          type: array
+          items:
+            type: string
+          description: 选项列表（填空题为空）
+        answer:
+          type: string
+          description: 标准答案
+        score:
+          type: number
+          format: float
+        difficulty:
+          type: integer
+          enum: [1, 2, 3]
+          description: 简单/中等/困难
+        knowledgePoint:
+          type: string
+        creatorId:
+          type: integer
+          format: int64
+
+    CreateQuestionRequest:
+      type: object
+      required: [bankId, type, content, answer, score]
+      properties:
+        bankId:
+          type: integer
+          format: int64
+        type:
+          type: string
+          enum: [SINGLE, MULTIPLE, JUDGE, FILL]
+        content:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        answer:
+          type: string
+        score:
+          type: number
+          format: float
+        difficulty:
+          type: integer
+          enum: [1, 2, 3]
+        knowledgePoint:
+          type: string
+
+    Paper:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        totalScore:
+          type: number
+          format: float
+        buildMode:
+          type: string
+          enum: [MANUAL, RANDOM]
+        creatorId:
+          type: integer
+          format: int64
+        isPublished:
+          type: integer
+        questions:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: integer
+              score:
+                type: number
+              sortOrder:
+                type: integer
+
+    ManualPaperRequest:
+      type: object
+      required: [name, questions]
+      properties:
+        name:
+          type: string
+        questions:
+          type: array
+          items:
+            type: object
+            required: [questionId, score]
+            properties:
+              questionId:
+                type: integer
+              score:
+                type: number
+
+    RandomPaperRequest:
+      type: object
+      required: [name, rules]
+      properties:
+        name:
+          type: string
+        rules:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum: [SINGLE, MULTIPLE, JUDGE, FILL]
+              count:
+                type: integer
+              difficulty:
+                type: integer
+              knowledgePoint:
+                type: string
+
+    Exam:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        paperId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+        allowSwitchScreen:
+          type: integer
+        maxSwitchCount:
+          type: integer
+        randomOrder:
+          type: integer
+        status:
+          type: string
+          enum: [NOT_STARTED, IN_PROGRESS, FINISHED]
+        classIds:
+          type: array
+          items:
+            type: integer
+
+    PublishExamRequest:
+      type: object
+      required: [paperId, name, classIds, startTime, endTime, durationMinutes]
+      properties:
+        paperId:
+          type: integer
+        name:
+          type: string
+        classIds:
+          type: array
+          items:
+            type: integer
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+        allowSwitchScreen:
+          type: integer
+          default: 1
+        maxSwitchCount:
+          type: integer
+          default: 3
+        randomOrder:
+          type: integer
+          default: 0
+
+    SaveAnswerRequest:
+      type: object
+      required: [examRecordId, questionId, studentAnswer]
+      properties:
+        examRecordId:
+          type: integer
+        questionId:
+          type: integer
+        studentAnswer:
+          type: string
+
+    Score:
+      type: object
+      properties:
+        id:
+          type: integer
+        examId:
+          type: integer
+        studentId:
+          type: integer
+        totalScore:
+          type: number
+        objectiveScore:
+          type: number
+        subjectiveScore:
+          type: number
+        rankInExam:
+          type: integer
+        isPublished:
+          type: integer
+
+    ScoreDistribution:
+      type: object
+      properties:
+        examId:
+          type: integer
+        average:
+          type: number
+        maxScore:
+          type: number
+        minScore:
+          type: number
+        passRate:
+          type: number
+        distribution:
+          type: array
+          items:
+            type: object
+            properties:
+              range:
+                type: string
+              count:
+                type: integer
+
+paths:
+
+  # ============ 认证模块 ============
+  /auth/login:
+    post:
+      tags: [认证模块]
+      summary: 用户登录
+      description: 账号密码登录，校验通过后签发 JWT 令牌（FR-PUB-001 / UC-001）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: 登录成功
+                  data:
+                    $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /auth/logout:
+    post:
+      tags: [认证模块]
+      summary: 退出登录
+      description: 清除服务端令牌状态（FR-PUB-003）
+      responses:
+        '200':
+          description: 退出成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/change-password:
+    put:
+      tags: [认证模块]
+      summary: 修改密码
+      description: 用户修改自己的登录密码（FR-PUB-002）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: 修改成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /auth/profile:
+    get:
+      tags: [认证模块]
+      summary: 查看个人信息
+      description: 获取当前登录用户的基本信息（FR-PUB-004）
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/User'
+
+  # ============ 用户管理模块 ============
+  /users:
+    get:
+      tags: [用户管理]
+      summary: 查询用户列表
+      description: 按姓名、工号/学号、角色分页查询用户（FR-ADM-002）
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: realName
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [ADMIN, TEACHER, STUDENT]
+        - name: userNo
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/PageResult'
+    post:
+      tags: [用户管理]
+      summary: 新增用户
+      description: 管理员创建教师或学生账号（FR-ADM-001）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /users/{id}:
+    get:
+      tags: [用户管理]
+      summary: 查询用户详情
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 成功
+    put:
+      tags: [用户管理]
+      summary: 修改用户
+      description: 编辑用户基本信息与角色（FR-ADM-003）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '200':
+          description: 修改成功
+    delete:
+      tags: [用户管理]
+      summary: 删除用户
+      description: 逻辑删除用户账号（FR-ADM-004）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 删除成功
+
+  /users/import:
+    post:
+      tags: [用户管理]
+      summary: 批量导入用户
+      description: 通过 Excel 文件批量导入学生/教师账号（FR-ADM-005）
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: 导入完成
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      successCount:
+                        type: integer
+                      failCount:
+                        type: integer
+
+  /users/{id}/reset-password:
+    put:
+      tags: [用户管理]
+      summary: 重置密码
+      description: 管理员重置指定用户密码为默认值（FR-ADM-006）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 重置成功
+
+  # ============ 题库管理模块 ============
+  /question-banks:
+    get:
+      tags: [题库管理]
+      summary: 查询题库列表
+      responses:
+        '200':
+          description: 成功
+    post:
+      tags: [题库管理]
+      summary: 新增题库
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '200':
+          description: 创建成功
+
+  /question-banks/{id}:
+    delete:
+      tags: [题库管理]
+      summary: 删除题库
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 删除成功
+
+  /questions:
+    get:
+      tags: [题库管理]
+      summary: 查询题目列表
+      description: 按题型、知识点、难度、关键字分页查询题库（FR-TEA-005）
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: bankId
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [SINGLE, MULTIPLE, JUDGE, FILL]
+        - name: difficulty
+          in: query
+          schema:
+            type: integer
+        - name: knowledgePoint
+          in: query
+          schema:
+            type: string
+        - name: keyword
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/PageResult'
+    post:
+      tags: [题库管理]
+      summary: 新增题目
+      description: 录入题目（单选/多选/判断/填空）（FR-TEA-001~004 / UC-002）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateQuestionRequest'
+      responses:
+        '200':
+          description: 录入成功
+
+  /questions/{id}:
+    put:
+      tags: [题库管理]
+      summary: 修改题目
+      description: 编辑已有题目内容与答案（FR-TEA-006）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateQuestionRequest'
+      responses:
+        '200':
+          description: 修改成功
+    delete:
+      tags: [题库管理]
+      summary: 删除题目
+      description: 逻辑删除题目，已被试卷引用时禁止（FR-TEA-007）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 删除成功
+
+  /questions/import:
+    post:
+      tags: [题库管理]
+      summary: 批量导入题目
+      description: 通过 Excel/模板批量导入题目（FR-TEA-008）
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                bankId:
+                  type: integer
+      responses:
+        '200':
+          description: 导入完成
+
+  # ============ 试卷管理模块 ============
+  /papers:
+    get:
+      tags: [试卷管理]
+      summary: 查询试卷列表
+      description: 分页查询教师本人创建的试卷列表（FR-TEA-011）
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 成功
+
+  /papers/manual:
+    post:
+      tags: [试卷管理]
+      summary: 手工组卷
+      description: 从题库逐题挑选组成试卷（FR-TEA-009 / UC-003）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualPaperRequest'
+      responses:
+        '200':
+          description: 组卷成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      paperId:
+                        type: integer
+
+  /papers/random:
+    post:
+      tags: [试卷管理]
+      summary: 随机组卷
+      description: 按抽题规则随机抽题组卷（FR-TEA-010 / UC-003）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RandomPaperRequest'
+      responses:
+        '200':
+          description: 组卷成功
+
+  /papers/{id}:
+    get:
+      tags: [试卷管理]
+      summary: 查询试卷详情
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 成功
+    put:
+      tags: [试卷管理]
+      summary: 修改试卷
+      description: 编辑未发布试卷的题目与分值（FR-TEA-012）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 修改成功
+    delete:
+      tags: [试卷管理]
+      summary: 删除试卷
+      description: 删除未被考试引用的试卷（FR-TEA-013）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 删除成功
+
+  # ============ 考试管理模块 ============
+  /exams:
+    get:
+      tags: [考试管理]
+      summary: 查询考试列表
+      description: 教师查询发布的考试 / 学生查询可用考试（FR-TEA-011 / FR-STU-001）
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 成功
+
+  /exams/publish:
+    post:
+      tags: [考试管理]
+      summary: 发布考试
+      description: 设定考试参数发布试卷为一场考试（FR-TEA-014 / UC-004）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishExamRequest'
+      responses:
+        '200':
+          description: 发布成功
+
+  /exams/{id}:
+    get:
+      tags: [考试管理]
+      summary: 查询考试详情
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 成功
+
+  /exams/{id}/enter:
+    post:
+      tags: [考试管理]
+      summary: 进入考试
+      description: 学生进入考试，校验时间与身份，返回试卷与已答记录（FR-STU-002 / UC-005）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 进入成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      examRecordId:
+                        type: integer
+                      remainingSeconds:
+                        type: integer
+                      questions:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Question'
+                      answeredMap:
+                        type: object
+                        description: 已答题目的答案映射
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /exams/{id}/monitor:
+    get:
+      tags: [考试管理]
+      summary: 实时监控
+      description: 查看考试在线人数、已交卷人数、答题进度（FR-TEA-015）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      onlineCount:
+                        type: integer
+                      submittedCount:
+                        type: integer
+                      totalCount:
+                        type: integer
+
+  /exams/{id}/force-submit:
+    post:
+      tags: [考试管理]
+      summary: 强制交卷
+      description: 对指定学生强制结束其考试并提交答卷（FR-TEA-016）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [studentId]
+              properties:
+                studentId:
+                  type: integer
+      responses:
+        '200':
+          description: 操作成功
+
+  /exams/{id}/extend-time:
+    put:
+      tags: [考试管理]
+      summary: 延长考试时间
+      description: 对进行中的考试延长截止时间（FR-TEA-017）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [extendMinutes]
+              properties:
+                extendMinutes:
+                  type: integer
+      responses:
+        '200':
+          description: 操作成功
+
+  # ============ 答题模块 ============
+  /exam-records/{examRecordId}/answer:
+    post:
+      tags: [答题模块]
+      summary: 答题暂存
+      description: 逐题作答并实时暂存答案至服务端（FR-STU-003 / UC-005）
+      parameters:
+        - name: examRecordId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveAnswerRequest'
+      responses:
+        '200':
+          description: 暂存成功
+
+  /exam-records/{examRecordId}/submit:
+    post:
+      tags: [答题模块]
+      summary: 提交试卷
+      description: 学生主动交卷，提交后不可修改（FR-STU-005 / UC-005）
+      parameters:
+        - name: examRecordId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 提交成功
+
+  /exam-records/{examRecordId}/switch-screen:
+    post:
+      tags: [答题模块]
+      summary: 切屏事件上报
+      description: 考试中检测切屏行为并记录，超阈值警告/强制交卷（FR-STU-007）
+      parameters:
+        - name: examRecordId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 上报成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      switchCount:
+                        type: integer
+                      shouldForceSubmit:
+                        type: boolean
+
+  # ============ 阅卷管理模块 ============
+  /exams/{id}/auto-mark:
+    post:
+      tags: [阅卷管理]
+      summary: 自动阅卷
+      description: 考试结束后系统自动对客观题判分并汇总（FR-TEA-018 / UC-006）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 阅卷完成
+
+  /answers/{id}/review:
+    put:
+      tags: [阅卷管理]
+      summary: 填空题人工复核
+      description: 教师对自动判分的填空题逐题复核与改分（FR-TEA-019）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [score, isCorrect]
+              properties:
+                score:
+                  type: number
+                isCorrect:
+                  type: integer
+      responses:
+        '200':
+          description: 复核成功
+
+  /exams/{id}/publish-score:
+    post:
+      tags: [阅卷管理]
+      summary: 发布成绩
+      description: 阅卷完成后将成绩对学生可见（FR-TEA-020）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 发布成功
+
+  # ============ 成绩统计模块 ============
+  /exams/{id}/scores:
+    get:
+      tags: [成绩统计]
+      summary: 成绩列表
+      description: 查看某场考试所有学生的成绩明细（FR-TEA-021 / UC-009）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Score'
+
+  /exams/{id}/score-distribution:
+    get:
+      tags: [成绩统计]
+      summary: 成绩分布统计
+      description: 统计分数段分布、平均分、最高分、最低分、及格率（FR-TEA-022）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/ScoreDistribution'
+
+  /exams/{id}/class-comparison:
+    get:
+      tags: [成绩统计]
+      summary: 班级对比分析
+      description: 按班级维度对比同一场考试的成绩差异（FR-TEA-023）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 成功
+
+  /exams/{id}/knowledge-analysis:
+    get:
+      tags: [成绩统计]
+      summary: 知识点掌握分析
+      description: 按知识点维度统计学生掌握情况（FR-TEA-024）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 成功
+
+  /exams/{id}/scores/export:
+    get:
+      tags: [成绩统计]
+      summary: 成绩导出
+      description: 将成绩明细导出为 Excel（FR-TEA-025）
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: 导出成功
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+
+  # ============ 学生成绩查询模块 ============
+  /my/scores:
+    get:
+      tags: [学生成绩]
+      summary: 我的成绩列表
+      description: 查看本人所有考试成绩汇总（FR-STU-009 / UC-007）
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 成功
+
+  /my/scores/{examId}:
+    get:
+      tags: [学生成绩]
+      summary: 成绩详情查询
+      description: 查看已发布成绩的考试得分与逐题对错（FR-STU-008 / UC-007）
+      parameters:
+        - name: examId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 成功
+
+  /my/exam-records:
+    get:
+      tags: [学生成绩]
+      summary: 考试记录列表
+      description: 查看本人历史考试记录（FR-STU-011）
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 成功
+
+  /my/exam-records/{examId}/review:
+    get:
+      tags: [学生成绩]
+      summary: 答卷回顾
+      description: 查看某场考试的完整答卷与标准答案对照（FR-STU-010）
+      parameters:
+        - name: examId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 成功
+
+  # ============ 系统管理模块 ============
+  /admin/configs:
+    get:
+      tags: [系统管理]
+      summary: 查询系统配置
+      description: 查询考试参数等系统配置（FR-ADM-007）
+      responses:
+        '200':
+          description: 成功
+    put:
+      tags: [系统管理]
+      summary: 修改系统配置
+      description: 设置全局考试参数（FR-ADM-007）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: 配置键值对
+              additionalProperties:
+                type: string
+      responses:
+        '200':
+          description: 修改成功
+
+  /admin/operation-logs:
+    get:
+      tags: [系统管理]
+      summary: 操作日志查询
+      description: 按操作人、操作类型、时间范围分页查询（FR-ADM-011）
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: module
+          in: query
+          schema:
+            type: string
+        - name: startTime
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: endTime
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: 成功
+
+  /admin/login-logs:
+    get:
+      tags: [系统管理]
+      summary: 登录日志查询
+      description: 查询用户登录记录（FR-ADM-012）
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 成功
+
+  /admin/backups:
+    get:
+      tags: [系统管理]
+      summary: 备份记录查看
+      description: 查看历史备份记录与状态（FR-ADM-010）
+      responses:
+        '200':
+          description: 成功
+    post:
+      tags: [系统管理]
+      summary: 手动数据备份
+      description: 触发数据库全量备份并生成备份文件（FR-ADM-009）
+      responses:
+        '200':
+          description: 备份成功

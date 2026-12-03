@@ -1,0 +1,128 @@
+@startuml 在线考试系统架构图
+' ============================================================
+' 在线考试系统 系统架构图
+' 技术栈：React + Node.js(Express) + MySQL
+' 架构风格：前后端分离 + 后端分层(routes-controllers-services-models)
+' ============================================================
+
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam componentStyle rectangle
+skinparam nodeStyle rectangle
+skinparam ArrowColor #444444
+skinparam ComponentBorderColor #2C7BE5
+skinparam ComponentBackgroundColor #EAF2FF
+skinparam DatabaseBorderColor #E64980
+skinparam DatabaseBackgroundColor #FFF0F6
+skinparam NodeBorderColor #868E96
+skinparam NodeBackgroundColor #F8F9FA
+skinparam PackageBorderColor #495057
+skinparam PackageBackgroundColor #FFFFFF
+
+title <size:18><b>在线考试系统 系统架构图</b></size>\n<size:11>React 18 + Node.js(Express 4) + MySQL 8.0 | 前后端分离</size>
+
+' ============ 客户端层 ============
+node "客户端层 (Browser)" as Client {
+  package "React 18 SPA" {
+    component [**页面层 (Pages)**\n----\nLoginPage\nDashboardPage\nQuestionBankPage\nPaperPage\nExamPage\nScorePage\nAdminPage] as Pages
+    component [**组件层 (Components)**\n----\nLayout / Header\nQuestionEditor\nExamRunner\nCountdownTimer\nScoreChart\nAntiCheatGuard] as Components
+    component [**路由层 (Router)**\n----\nReact Router v6\nPrivateRoute\nRoleRoute\n(RBAC 路由守卫)] as Router
+    component [**状态管理 (State)**\n----\nRedux Toolkit\nauthSlice\nexamSlice\nquestionSlice] as State
+    component [**API 层 (API)**\n----\nAxios 实例\n请求拦截器(JWT注入)\n响应拦截器(401跳转)\napi/modules/*.js] as API
+  }
+}
+
+' ============ 网关/反向代理 ============
+node "反向代理 (Nginx)" as Nginx {
+  component [**Nginx**\n----\n静态资源托管\n/api → Node.js\nHTTPS 终止\nCSP 响应头] as NginxComp
+}
+
+' ============ 后端应用层 ============
+node "应用服务层 (Node.js 18+)" as AppServer {
+  package "Express 4 RESTful API" {
+
+    component [**Middleware 中间件**\n----\nauthJwt (JWT 校验)\nroleCheck (RBAC)\nerrorHandler\nrateLimiter\nauditLogger\ncors / helmet] as Middleware
+
+    component [**Routes 路由层**\n----\n/auth.routes\n/user.routes\n/question.routes\n/paper.routes\n/exam.routes\n/score.routes\n/admin.routes] as Routes
+
+    component [**Controllers 控制层**\n----\n参数校验 (Joi)\n请求转发\n统一响应封装\n错误码处理] as Controllers
+
+    component [**Services 业务层**\n----\nAuthService (登录/签发JWT)\nUserService\nQuestionService\nPaperService (组卷)\nExamService (考试/暂存)\nMarkingService (自动阅卷)\nScoreService (统计)\nAntiCheatService] as Services
+
+    component [**Models 数据层**\n----\nSequelize ORM\nUser / Question\nPaper / Exam\nExamRecord / Answer\nScore 模型] as Models
+
+    component [**Utils 工具**\n----\nbcrypt (密码哈希)\njsonwebtoken\nlogger (winston)\nvalidator\nexcel (导入导出)] as Utils
+  }
+}
+
+' ============ 定时任务 ============
+node "定时任务 (node-cron)" as Cron {
+  component [**Scheduled Jobs**\n----\n自动阅卷触发\n考试状态轮询\n令牌清理\n数据备份] as CronJobs
+}
+
+' ============ 数据层 ============
+database "MySQL 8.0" as DB {
+  component [**业务库 exam_db**\n----\nusers / classes\nquestion_banks / questions\npapers / paper_questions\nexams / exam_records\nanswers / scores\noperation_logs\nlogin_logs\nsys_configs / backups] as DBSchema
+}
+
+' ============ 文件存储 ============
+node "文件存储" as Storage {
+  component [**本地磁盘 / 备份目录**\n----\nExcel 导入模板\n成绩导出文件\n数据库备份文件] as Disk
+}
+
+' ============ 数据流：客户端 → Nginx → 后端 → DB ============
+Client --> Nginx : HTTPS / 静态资源
+NginxComp --> Routes : /api/* 反向代理
+
+' 前端内部数据流
+Pages --> Components
+Pages --> Router
+Pages --> State
+Components --> State
+State --> API
+API --> NginxComp : Axios HTTP(JWT)
+
+' 后端内部数据流
+Routes --> Middleware : 经过中间件
+Middleware --> Controllers
+Controllers --> Services
+Services --> Models
+Services --> Utils
+Models --> DB : Sequelize (参数化查询)
+
+' 定时任务
+CronJobs --> Services : 调用业务方法
+CronJobs --> DB : 直接读写
+CronJobs --> Disk : 备份文件
+
+' 文件存储
+Services --> Disk : Excel 导入/导出
+
+' ============ 图例 ============
+legend right
+  |= 颜色 |= 含义 |
+  | <#EAF2FF> | 应用组件 |
+  | <#FFF0F6> | 数据存储 |
+  | <#F8F9FA> | 节点/容器 |
+  | --> | 数据流向 / 调用关系 |
+endlegend
+
+note bottom of AppServer
+  <b>分层职责：</b>
+  Routes：HTTP 路由分发
+  Controllers：参数校验 + 响应封装
+  Services：核心业务逻辑（事务边界）
+  Models：ORM 实体 + 数据访问
+  Middleware：横切关注点（鉴权/日志/限流）
+end note
+
+note bottom of Client
+  <b>前端职责：</b>
+  Pages：页面级组件
+  Components：可复用 UI
+  Router：路由 + RBAC 守卫
+  State：全局状态管理
+  API：统一 HTTP 请求封装
+end note
+
+@enduml
